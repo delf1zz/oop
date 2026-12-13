@@ -1,0 +1,1 @@
+packageSearchIndex = [{"l":"All Packages","u":"allpackages-index.html"},{"l":"ru.nsu.egorov.hashtable"},{"l":"ru.nsu.egorov.hashtable.node"},{"l":"ru.nsu.egorov.hashtable.resize"}];updateSearchResults();
