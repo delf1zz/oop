@@ -30,7 +30,7 @@ public class Heading extends Element {
      *
      * @param level уровень заголовка (от 1 до 6)
      * @param content содержимое заголовка
-     * @throws IllegalArgumentException если уровень вне диапазона [1, 6] или содержимое {@code null}
+     * @throws IllegalArgumentException если уровень вне [1, 6] или содержимое {@code null}
      */
     public Heading(int level, Element content) {
         if (level < MIN_LEVEL || level > MAX_LEVEL) {

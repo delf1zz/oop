@@ -12,14 +12,14 @@ class BlockElementsTest {
     @Test
     void headingSerializesAndComparesCorrectly() {
         Heading h1 = new Heading(1, "Intro");
-        Heading h3 = new Heading(3, new Text.Bold("Sub"));
         Heading h1Copy = new Heading(1, "Intro");
-
         assertEquals("# Intro", h1.toMarkdown());
-        assertEquals("### **Sub**", h3.toMarkdown());
         assertEquals(h1, h1);
         assertEquals(h1, h1Copy);
         assertEquals(h1.hashCode(), h1Copy.hashCode());
+
+        Heading h3 = new Heading(3, new Text.Bold("Sub"));
+        assertEquals("### **Sub**", h3.toMarkdown());
         assertNotEquals(h1, new Heading(2, "Intro"));
         assertNotEquals(h1, new Heading(1, "Other"));
         assertNotEquals(h1, "heading");
@@ -39,12 +39,12 @@ class BlockElementsTest {
                 .addLine("First line\nSecond line")
                 .addLine(new Text.Italic("Author"))
                 .build();
-        Quote other = new Quote.Builder().addLine("Other").build();
-
         assertEquals("> First line\n> Second line\n> *Author*", quote1.toMarkdown());
         assertEquals(quote1, quote1);
         assertEquals(quote1, quoteCopy);
         assertEquals(quote1.hashCode(), quoteCopy.hashCode());
+
+        Quote other = new Quote.Builder().addLine("Other").build();
         assertNotEquals(quote1, other);
         assertNotEquals(quote1, "quote");
     }
@@ -56,20 +56,20 @@ class BlockElementsTest {
                 .addLine("int a = 1;")
                 .addLine("System.out.println(a);")
                 .build();
-        CodeBlock plainBlock = new CodeBlock.Builder()
-                .withLanguage(null)
-                .addLine("echo hi")
-                .build();
         CodeBlock copy = new CodeBlock.Builder()
                 .withLanguage("java")
                 .addLine("int a = 1;\nSystem.out.println(a);")
                 .build();
-
         assertEquals("```java\nint a = 1;\nSystem.out.println(a);\n```", javaBlock.toMarkdown());
-        assertEquals("```\necho hi\n```", plainBlock.toMarkdown());
         assertEquals(javaBlock, javaBlock);
         assertEquals(javaBlock, copy);
         assertEquals(javaBlock.hashCode(), copy.hashCode());
+
+        CodeBlock plainBlock = new CodeBlock.Builder()
+                .withLanguage(null)
+                .addLine("echo hi")
+                .build();
+        assertEquals("```\necho hi\n```", plainBlock.toMarkdown());
         assertNotEquals(javaBlock, plainBlock);
         assertNotEquals(javaBlock, new CodeBlock.Builder().withLanguage("java").build());
         assertNotEquals(javaBlock, "code");

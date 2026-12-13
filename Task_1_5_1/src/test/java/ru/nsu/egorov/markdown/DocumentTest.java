@@ -18,20 +18,20 @@ class DocumentTest {
                 .addElement(new Text("Paragraph"))
                 .build();
 
+        assertEquals("# Title\n\nParagraph", doc1.toString());
+        assertEquals(List.of(new Heading(1, "Title"), new Text("Paragraph")), doc1.getElements());
+        assertEquals(doc1, doc1);
+
         Document doc2 = new Document.Builder()
                 .addElement(new Heading(1, "Title"))
                 .addElement(new Text("Paragraph"))
                 .build();
+        assertEquals(doc1, doc2);
+        assertEquals(doc1.hashCode(), doc2.hashCode());
 
         Document other = new Document.Builder()
                 .addElement(new Text("Other"))
                 .build();
-
-        assertEquals("# Title\n\nParagraph", doc1.toString());
-        assertEquals(List.of(new Heading(1, "Title"), new Text("Paragraph")), doc1.getElements());
-        assertEquals(doc1, doc1);
-        assertEquals(doc1, doc2);
-        assertEquals(doc1.hashCode(), doc2.hashCode());
         assertNotEquals(doc1, other);
         assertNotEquals(doc1, "not-a-document");
     }

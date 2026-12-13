@@ -60,20 +60,21 @@ class TableTest {
                 .addRow("H")
                 .addRow("V")
                 .build();
+        assertEquals(t1, t1);
+        assertEquals(t1, t2);
+        assertEquals(t1.hashCode(), t2.hashCode());
+
         Table diffAlign = new Table.Builder()
                 .withAlignments(Table.ALIGN_RIGHT)
                 .addRow("H")
                 .addRow("V")
                 .build();
+        assertNotEquals(t1, diffAlign);
+
         Table diffRows = new Table.Builder()
                 .withAlignments(Table.ALIGN_LEFT)
                 .addRow("Other")
                 .build();
-
-        assertEquals(t1, t1);
-        assertEquals(t1, t2);
-        assertEquals(t1.hashCode(), t2.hashCode());
-        assertNotEquals(t1, diffAlign);
         assertNotEquals(t1, diffRows);
         assertNotEquals(t1, "table");
 
