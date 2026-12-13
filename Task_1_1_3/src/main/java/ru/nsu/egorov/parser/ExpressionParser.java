@@ -9,7 +9,8 @@ import ru.nsu.egorov.expression.operations.Mul;
 import ru.nsu.egorov.expression.operations.Sub;
 
 /**
- * Синтаксический анализатор для разбора математических выражений.
+ * Синтаксический анализатор для разбора математических выражений
+ * с поддержкой стандартного приоритета операций и произвольной расстановки скобок.
  */
 public class ExpressionParser {
 
@@ -27,6 +28,7 @@ public class ExpressionParser {
      *
      * @param str входная строка выражения
      * @return разобранное выражение
+     * @throws IllegalArgumentException если строка пустая или содержит синтаксическую ошибку
      */
     public Expression parse(String str) {
         if (str == null || str.isBlank()) {
@@ -34,7 +36,7 @@ public class ExpressionParser {
         }
         this.src = str.replaceAll("\\s+", "");
         this.pos = 0;
-        Expression result = parseExpression();
+        Expression result = parseAddSub();
         if (pos < src.length()) {
             throw new IllegalArgumentException(
                     "Лишние символы в конце строки: " + src.substring(pos));
@@ -42,35 +44,49 @@ public class ExpressionParser {
         return result;
     }
 
-    private Expression parseExpression() {
+    private Expression parseAddSub() {
+        Expression left = parseMulDiv();
+        while (pos < src.length()) {
+            char op = src.charAt(pos);
+            if (op == '+' || op == '-') {
+                pos++;
+                Expression right = parseMulDiv();
+                left = (op == '+') ? new Add(left, right) : new Sub(left, right);
+            } else {
+                break;
+            }
+        }
+        return left;
+    }
+
+    private Expression parseMulDiv() {
+        Expression left = parsePrimary();
+        while (pos < src.length()) {
+            char op = src.charAt(pos);
+            if (op == '*' || op == '/') {
+                pos++;
+                Expression right = parsePrimary();
+                left = (op == '*') ? new Mul(left, right) : new Div(left, right);
+            } else {
+                break;
+            }
+        }
+        return left;
+    }
+
+    private Expression parsePrimary() {
         if (pos >= src.length()) {
             throw new IllegalArgumentException("Неожиданный конец строки");
         }
 
-        char ch = src.charAt(pos);
-        if (ch == '(') {
+        if (src.charAt(pos) == '(') {
             pos++;
-            final Expression left = parseExpression();
-
-            if (pos >= src.length()) {
-                throw new IllegalArgumentException("Ожидался бинарный оператор");
-            }
-            char op = src.charAt(pos++);
-
-            Expression right = parseExpression();
-
+            Expression inside = parseAddSub();
             if (pos >= src.length() || src.charAt(pos) != ')') {
                 throw new IllegalArgumentException("Ожидалась закрывающая скобка ')'");
             }
             pos++;
-
-            return switch (op) {
-                case '+' -> new Add(left, right);
-                case '-' -> new Sub(left, right);
-                case '*' -> new Mul(left, right);
-                case '/' -> new Div(left, right);
-                default -> throw new IllegalArgumentException("Неизвестный оператор: " + op);
-            };
+            return inside;
         }
 
         int start = pos;
