@@ -12,6 +12,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Detect task directory
+        id: detect
+        run: |
+          if [ -n "${{ github.head_ref }}" ] && [ -d "${{ github.head_ref }}" ]; then
+            TASK_DIR="${{ github.head_ref }}"
+          else
+            TASK_DIR=$(ls -d Task_* | sort -V | tail -n 1)
+          fi
+          echo "task=$TASK_DIR" >> "$GITHUB_OUTPUT"
+          echo "Detected task: $TASK_DIR"
+
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
@@ -30,11 +41,11 @@ jobs:
           echo "Found task directory: $TASK_DIR"
 
       - name: Make gradlew executable
-        working-directory: ./${{ steps.find_task.outputs.task_dir }}
+        working-directory: ./${{ steps.detect.outputs.task }}
         run: chmod +x ./gradlew
 
       - name: Execute Gradle build and tests
-        working-directory: ./${{ steps.find_task.outputs.task_dir }}
+        working-directory: ./${{ steps.detect.outputs.task }}
         run: ./gradlew build jacocoTestReport
 
       - name: Check coverage and publish
@@ -42,13 +53,13 @@ jobs:
         uses: madrapps/jacoco-report@v1.6.1
         if: always()
         with:
-          paths: ${{ github.workspace }}/${{ steps.find_task.outputs.task_dir }}/build/reports/jacoco/test/jacocoTestReport.xml
+          paths: ${{ github.workspace }}/${{ steps.detect.outputs.task }}/build/reports/jacoco/test/jacocoTestReport.xml
           token: ${{ secrets.GITHUB_TOKEN }}
           min-coverage-overall: 80
           min-coverage-changed-files: 80
 
       - name: Generate javadoc
-        working-directory: ./${{ steps.find_task.outputs.task_dir }}
+        working-directory: ./${{ steps.detect.outputs.task }}
         run: ./gradlew javadoc
 
       - name: Publish javadoc
@@ -57,8 +68,8 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
           branch: gh-pages
           clean: true
-          folder: ${{ steps.find_task.outputs.task_dir }}/build/docs/javadoc
-          target-folder: ${{ steps.find_task.outputs.task_dir }}
+          folder: ${{ steps.detect.outputs.task }}/build/docs/javadoc
+          target-folder: ${{ steps.detect.outputs.task }}
 
   checkstyle:
     runs-on: ubuntu-latest
