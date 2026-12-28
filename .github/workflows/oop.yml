@@ -29,6 +29,17 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
+      - name: Find Task Directory
+        id: find_task
+        run: |
+          TASK_DIR=$(find . -maxdepth 1 -type d -name "Task_*" | sed 's|^\./||' | head -n 1)
+          if [ -z "$TASK_DIR" ]; then
+            echo "Error: Task directory not found!"
+            exit 1
+          fi
+          echo "task_dir=$TASK_DIR" >> $GITHUB_OUTPUT
+          echo "Found task directory: $TASK_DIR"
+
       - name: Make gradlew executable
         working-directory: ./${{ steps.detect.outputs.task }}
         run: chmod +x ./gradlew
